@@ -1,5 +1,7 @@
 # json-repair-skill
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/tidybytetools/json-repair-skill/blob/main/LICENSE)
+
 A free agent skill that repairs broken JSON. It works with Claude Code, Cursor, Codex, and any app that reads `SKILL.md` folders.
 
 Need a hosted version with no install? The pay-per-use tool is on [Apify](https://apify.com/tidybytetools/json-repair?ref=readme).
