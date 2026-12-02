@@ -2,6 +2,8 @@
 
 A free agent skill that repairs broken JSON. It works with Claude Code, Cursor, Codex, and any app that reads `SKILL.md` folders.
 
+Need a hosted version with no install? The pay-per-use tool is on [Apify](https://apify.com/tidybytetools/json-repair?ref=readme).
+
 It fixes the mistakes that show up in AI chat answers and exports: trailing commas, smart quotes, comments, single quotes, unquoted keys, markdown code fences, Python `True`/`False`/`None`, and missing closing brackets. It is one Python file that uses only the standard library (Python 3.9+). No API keys. Your file stays on your computer.
 
 ## Install
@@ -43,7 +45,7 @@ This is a best-effort fixer, not a full JSON5 parser. It never invents keys or v
 
 - The same repair, as a local command-line tool and MCP server: [`pip install json-repair-lite`](https://pypi.org/project/json-repair-lite/)
 - This is one of 8 skills in the [Agent Data Skills Pack](https://tidybyte.gumroad.com/l/agent-data-skills) ($1+, suggested $7): CSV profile, CSV diff, fix garbled characters, split CSV, flatten JSON, redact personal data, chunk Markdown.
-- No agent? Paste broken JSON into the free [Fix Broken JSON page](https://huggingface.co/spaces/runescapeprivateservers/fix-broken-json), or use the pay-per-use [JSON Repair on Apify](https://apify.com/tidybytetools/json-repair) ($0.001 per document).
+- No agent? Paste broken JSON into the free [Fix Broken JSON page](https://huggingface.co/spaces/runescapeprivateservers/fix-broken-json), or use the pay-per-use [JSON Repair on Apify](https://apify.com/tidybytetools/json-repair?ref=readme) ($0.001 per document).
 - Instruction files that tell an agent how your project works: [AGENTS.md Starter Pack](https://tidybyte.gumroad.com/l/agents-md-starter-pack) ($1+, suggested $5)
 - Website: https://tidybytetools.github.io
 
