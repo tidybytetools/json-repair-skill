@@ -8,14 +8,82 @@ import re
 import sys
 from pathlib import Path
 
-SMART = {
+# Straight and curly quotes that can open a string, mapped to the quotes that may close it.
+_OPEN_QUOTES = {
+    '"': '"',
+    "'": "'",
+    "\u201c": '"\u201d',
+    "\u201d": '"\u201d',
+    "\u2018": "'\u2019",
+    "\u2019": "'\u2019",
+    "\u00ab": '"\u00bb',
+}
+# Curly quotes that act as string marks become straight quotes. Curly single quotes become
+# straight single quotes so the later single-quote step can turn them into double quotes.
+_QUOTE_FIX = {
     "\u201c": '"',
     "\u201d": '"',
-    "\u2018": "'",
-    "\u2019": "'",
     "\u00ab": '"',
     "\u00bb": '"',
+    "\u2018": "'",
+    "\u2019": "'",
 }
+_PY_LITERALS = {"True": "true", "False": "false", "None": "null"}
+_WORD = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")
+
+
+def _outside_strings_pass(s: str, fix_quotes: bool, fix_literals: bool):
+    """Walk the text like _drop_trailing_commas does, tracking quoted strings.
+
+    Outside strings: turn curly quote marks into straight ones (when fix_quotes) and swap
+    Python True/False/None for JSON (when fix_literals). Inside strings nothing changes,
+    so {"name":"None",} keeps the text "None" and curly quotes inside a value stay as typed.
+    Returns (text, quotes_changed, literals_changed).
+    """
+    out = []
+    i, n = 0, len(s)
+    closers = ""
+    esc = False
+    q_changed = False
+    lit_changed = False
+    while i < n:
+        ch = s[i]
+        if closers:
+            out.append(ch)
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch in closers:
+                closers = ""
+                if fix_quotes and ch in _QUOTE_FIX:
+                    out[-1] = _QUOTE_FIX[ch]
+                    q_changed = True
+            i += 1
+            continue
+        if ch in _OPEN_QUOTES:
+            closers = _OPEN_QUOTES[ch]
+            if fix_quotes and ch in _QUOTE_FIX:
+                out.append(_QUOTE_FIX[ch])
+                q_changed = True
+            else:
+                out.append(ch)
+            i += 1
+            continue
+        if fix_literals and ch in "TFN" and (i == 0 or s[i - 1] not in _WORD):
+            hit = None
+            for word, repl in _PY_LITERALS.items():
+                if s.startswith(word, i) and (i + len(word) >= n or s[i + len(word)] not in _WORD):
+                    hit = (word, repl)
+                    break
+            if hit:
+                out.append(hit[1])
+                lit_changed = True
+                i += len(hit[0])
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out), q_changed, lit_changed
 
 
 def _extract_fence(text: str):
@@ -236,21 +304,19 @@ def repair_one(text: str) -> dict:
     raw, fence_notes = _extract_fence(raw)
     notes.extend(fence_notes)
 
-    for old, new in SMART.items():
-        if old in raw:
-            raw = raw.replace(old, new)
-            if "replaced smart quotes" not in notes:
-                notes.append("replaced smart quotes")
+    # Smart quotes are often the string marks themselves, so this pass also treats a
+    # curly-quoted run as a string. Marks become straight; curly quotes inside values stay.
+    raw, q_changed, _ = _outside_strings_pass(raw, fix_quotes=True, fix_literals=False)
+    if q_changed:
+        notes.append("replaced smart quotes")
 
     raw2, did = _strip_comments(raw)
     if did:
         raw = raw2
         notes.append("stripped // or /* */ comments")
 
-    lit, nlit = re.subn(r"\bTrue\b", "true", raw)
-    lit, nlit2 = re.subn(r"\bFalse\b", "false", lit)
-    lit, nlit3 = re.subn(r"\bNone\b", "null", lit)
-    if nlit + nlit2 + nlit3:
+    lit, _, lit_changed = _outside_strings_pass(raw, fix_quotes=False, fix_literals=True)
+    if lit_changed:
         raw = lit
         notes.append("swapped Python True/False/None for JSON")
 
