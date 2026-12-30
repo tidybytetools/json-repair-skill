@@ -1,3 +1,5 @@
+> **Consolidated:** This repository has been consolidated into [**tidybytetools/agent-skills**](https://github.com/tidybytetools/agent-skills) (see [`skills/json-repair/`](https://github.com/tidybytetools/agent-skills/tree/main/skills/json-repair)) and archived so existing links and installs keep working.
+
 # json-repair-skill
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/tidybytetools/json-repair-skill/blob/main/LICENSE)
